@@ -1,0 +1,267 @@
+import React, { useState } from 'react';
+
+const BirthdayWishApp = () => {
+  const [currentPage, setCurrentPage] = useState('wish'); // 'wish' or 'game'
+  const [gameState, setGameState] = useState({
+    step: 0,
+    choices: {},
+    score: 0,
+    story: ''
+  });
+  const [showConfetti, setShowConfetti] = useState(false);
+
+  // Engaging, fun messages incorporating interests subtly (books, shopping, gossip, ice cream)
+  // UPDATED: Added subtle book references (e.g., The Silent Patient) to make it more personal
+  const funMessages = [
+    "Hey Devika! Imagine us diving into a magical book world like 'The Silent Patient' - where every page turns into an adventure just like your favorite stories. On your 17th birthday, may your life be as thrilling as the best plot twist! 📖✨ Can't wait to gossip about it all over ice cream! 🍦😉",
+    "Picture this: A surprise online shopping spree where you snag the coolest treasures, just like you love! Your birthday should feel like unwrapping endless gifts of joy, laughter, and those little moments that make life sparkle - reminiscent of the heartfelt journeys in 'The Fault in Our Stars'. 🛍️💖 You're the star of this story!",
+    "Who needs gossip mags when we have our epic chats? On this special day, may your world be filled with fun secrets, sweet surprises, and scoops of happiness sweeter than your fave ice cream flavor. Let's make memories that'll have us giggling forever, like the witty dialogues in 'Pride and Prejudice'! 🗣️🍦🥳",
+    "You're turning 17, and it's like leveling up in your own epic novel - full of exciting chapters like 'The Alchemist', fabulous finds from virtual shops, juicy gossip sessions, and celebratory treats! You light up every story, and I'm so grateful for our friendship. 🌟📚",
+    "If birthdays were books, yours would be a bestseller: packed with shopping hauls that wow, gossip that keeps you hooked, and endings that taste like victory ice cream. Here's to you being the heroine who steals the show, just like in your beloved reads! 🎉🍦💕"
+  ];
+
+  // Mini-game: "Devika's Birthday Quest" - A choose-your-own-adventure story blending her interests
+  // UPDATED: Related to books she's read - e.g., The Silent Patient as the mysterious book; subtle nods to plot elements (secrets, revelations) and other books like The Alchemist (quest theme) in stories/choices.
+  // Keeps it light and positive, tying into birthday adventure.
+  const gameSteps = [
+    {
+      id: 0,
+      text: "Welcome to your Birthday Quest, Devika! 🎂 You're the heroine in a magical tale inspired by 'The Silent Patient'. You wake up on your 17th birthday and find a mysterious book on your doorstep - its cover whispers secrets just like Alicia's story. What do you do first? 📖",
+      choices: [
+        { text: "Dive right into reading it (Book Lover Mode - Unravel the mystery!)", effect: { score: 2, next: 1, story: "The pages come alive with enchanting stories that mirror your adventures, revealing truths like in The Silent Patient!" } },
+        { text: "Check if it's hiding a shopping voucher inside (Shopper's Instinct!)", effect: { score: 1, next: 1, story: "Tucked inside is a magical online shopping portal - endless fun awaits, blending surprises with the intrigue of your favorite thrillers!" } }
+      ]
+    },
+    {
+      id: 1,
+      text: "The book leads you to a cozy café where friends are waiting, much like a gathering in 'Pride and Prejudice'. Suddenly, a gossip session starts about the town's secrets! 🗣️ What's your move?",
+      choices: [
+        { text: "Join in with your witty insights (Gossip Queen - Channel Elizabeth Bennet!)", effect: { score: 2, next: 2, story: "Your clever comments make everyone laugh - bonds grow stronger, echoing the sharp dialogues in classic tales!" } },
+        { text: "Suggest grabbing ice cream first to fuel the chat (Sweet Tooth Alert!)", effect: { score: 1, next: 2, story: "Scoops of your favorite flavor spark the juiciest stories ever, sweetening the plot like a comforting read!" } }
+      ]
+    },
+    {
+      id: 2,
+      text: "The adventure takes you to a virtual marketplace in the book world, reminiscent of the personal quests in 'The Alchemist'. Treasures everywhere! 🛍️ How do you explore?",
+      choices: [
+        { text: "Hunt for book-themed goodies (Reader's Paradise - Seek your omens!)", effect: { score: 2, next: 3, story: "You find rare editions that unlock new chapters of joy, guiding you like Santiago's journey!" } },
+        { text: "Look for fun gossip gadgets or ice cream delivery spells (Mix It Up!)", effect: { score: 1, next: 3, story: "Magical items blend your loves into perfect birthday surprises, adding twists worthy of a bestseller!" } }
+      ]
+    },
+    {
+      id: 3,
+      text: "Final chapter! The quest ends with a grand celebration, wrapping up like the revelations in your favorite books. Based on your choices, here's your birthday fate:",
+      choices: [] // End game
+    }
+  ];
+
+  const handleChoice = (choice) => {
+    const newState = { ...gameState };
+    newState.choices[newState.step] = choice.text;
+    newState.score += choice.effect.score;
+    newState.story += ` ${choice.effect.story}`;
+    newState.step = choice.effect.next;
+
+    if (newState.step === 3) {
+      // Game end: Show outcome
+      // UPDATED: Outcomes now tie back to book themes for cohesion
+      const outcomes = [
+        "Epic Win! 🎉 Your birthday is a blockbuster adventure full of books like The Silent Patient, hauls, gossip, and endless ice cream. You're unstoppable, just like the heroines in your stories!",
+        "Sweet Success! 🍦 A delightful mix of fun - may your year be as tasty and exciting as this quest, with plot twists from The Alchemist!",
+        "Magical Journey! ✨ You've unlocked a year of surprises tailored just for you, full of witty moments like Pride and Prejudice. Happy 17th!"
+      ];
+      const outcome = outcomes[newState.score >= 6 ? 0 : newState.score >= 4 ? 1 : 2];
+      newState.story += ` Outcome: ${outcome}`;
+      setShowConfetti(true);
+      setTimeout(() => setShowConfetti(false), 3000);
+    }
+
+    setGameState(newState);
+  };
+
+  const resetGame = () => {
+    setGameState({ step: 0, choices: {}, score: 0, story: '' });
+    setCurrentPage('game');
+  };
+
+  const goToGame = () => {
+    setCurrentPage('game');
+    resetGame();
+  };
+
+  // FIXED: CSS styles as a template literal string for injection via <style> tag
+  // This avoids <style jsx> which is Next.js-specific and causes parsing errors in CRA
+  const styles = `
+    @keyframes slideIn {
+      from { opacity: 0; transform: translateY(30px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+    .animate-slideIn { animation: slideIn 0.6s ease-out forwards; }
+    .animate-slideIn.delay-0ms { animation-delay: 0ms; }
+    .animate-slideIn.delay-200ms { animation-delay: 200ms; }
+    .animate-slideIn.delay-400ms { animation-delay: 400ms; }
+    .animate-slideIn.delay-600ms { animation-delay: 600ms; }
+    .animate-slideIn.delay-800ms { animation-delay: 800ms; }
+    @keyframes fall {
+      0% { transform: translateY(-100vh) rotate(0deg); opacity: 1; }
+      100% { transform: translateY(100vh) rotate(360deg); opacity: 0; }
+    }
+    .animate-fall { animation: fall 3s linear infinite; }
+    .delay-0ms { animation-delay: 0ms; }
+    .delay-100ms { animation-delay: 100ms; }
+    .delay-200ms { animation-delay: 200ms; }
+    .delay-300ms { animation-delay: 300ms; }
+    .delay-400ms { animation-delay: 400ms; }
+    .delay-500ms { animation-delay: 500ms; }
+    .delay-600ms { animation-delay: 600ms; }
+    .delay-700ms { animation-delay: 700ms; }
+    .delay-800ms { animation-delay: 800ms; }
+    .delay-900ms { animation-delay: 900ms; }
+    .delay-1000ms { animation-delay: 1000ms; }
+    .delay-1100ms { animation-delay: 1100ms; }
+    .delay-1200ms { animation-delay: 1200ms; }
+    .delay-1300ms { animation-delay: 1300ms; }
+    .delay-1400ms { animation-delay: 1400ms; }
+    .delay-1500ms { animation-delay: 1500ms; }
+    .delay-1600ms { animation-delay: 1600ms; }
+    .delay-1700ms { animation-delay: 1700ms; }
+    .delay-1800ms { animation-delay: 1800ms; }
+    .delay-1900ms { animation-delay: 1900ms; }
+  `;
+
+  return (
+    <>
+      <div className="min-h-screen bg-gradient-to-br from-indigo-50 via-purple-50 to-pink-100 flex flex-col items-center justify-center p-4 relative overflow-hidden">
+        {/* Floating Elements for Fun Vibe - UPDATED: Added book emoji */}
+        <div className="absolute top-10 left-10 text-4xl animate-bounce">📚</div>
+        <div className="absolute top-20 right-20 text-4xl animate-pulse">🛍️</div>
+        <div className="absolute bottom-20 left-20 text-4xl animate-bounce">🍦</div>
+        <div className="absolute bottom-10 right-10 text-4xl animate-pulse">🗣️</div>
+
+        {/* FIXED: Inject CSS via standard <style> tag with dangerouslySetInnerHTML - Works in CRA */}
+        <style dangerouslySetInnerHTML={{ __html: styles }} />
+
+        {/* Confetti for Game End */}
+        {showConfetti && (
+          <div className="fixed inset-0 pointer-events-none z-50">
+            <div className="absolute inset-0 bg-gradient-to-r from-yellow-200/30 to-pink-200/30 animate-pulse"></div>
+            <div className="flex flex-wrap justify-around w-full h-full">
+              {[...Array(20)].map((_, i) => (
+                <span key={i} className={`text-2xl absolute animate-fall delay-${i * 100}ms`}>
+                  {['🎉', '✨', '🎂', '💖', '📖', '🍦'][Math.floor(Math.random() * 6)]}
+                </span>
+              ))}
+            </div>
+          </div>
+        )}
+
+        {currentPage === 'wish' ? (
+          // Page 1: Birthday Wishes
+          <div className="bg-white/90 backdrop-blur-sm rounded-3xl shadow-2xl p-8 max-w-2xl w-full text-center relative z-10">
+            <h1 className="text-5xl md:text-6xl font-extrabold bg-gradient-to-r from-purple-600 to-pink-500 bg-clip-text text-transparent mb-4">
+              Happy 17th Birthday, Devika! 🎂✨
+            </h1>
+            <h2 className="text-3xl font-bold text-indigo-700 mb-6 animate-pulse">
+              To my bestest school friend—you're absolutely amazing! 🥰
+            </h2>
+
+            {/* Fun Image */}
+            <div className="mb-8 rounded-2xl overflow-hidden shadow-lg">
+              <img 
+                src="https://images.unsplash.com/photo-1517457373958-b7bdd4587206?ixlib=rb-4.0.3&auto=format&fit=crop&w=1000&q=80" 
+                alt="Vibrant birthday scene with books, shopping bags, ice cream, and friends chatting" 
+                className="w-full h-64 object-cover"
+              />
+            </div>
+
+            {/* Engaging Messages - Carousel-like with fun animations */}
+            <div className="space-y-6 mb-8">
+              <h3 className="text-2xl font-semibold text-purple-600 flex items-center justify-center">
+                Fun Birthday Vibes Just for You! 💌📚
+              </h3>
+              {funMessages.map((msg, index) => (
+                <div key={index} className={`bg-gradient-to-r from-purple-100 to-pink-100 rounded-2xl p-6 border-l-4 border-indigo-400 shadow-md transform hover:scale-105 transition-all duration-300 animate-slideIn delay-${index * 200}ms`}>
+                  <p className="text-gray-800 text-lg leading-relaxed italic">"{msg}"</p>
+                </div>
+              ))}
+            </div>
+
+            {/* Personal Touch */}
+            <div className="bg-gradient-to-r from-indigo-100 to-purple-100 rounded-2xl p-6 mb-6 border border-indigo-200">
+              <p className="text-gray-800 text-xl font-medium">
+                Devika, you're the friend who turns ordinary days into extraordinary tales - whether we're dreaming up stories, hunting for the perfect online find, spilling the tea, or savoring ice cream. 
+                Your 17th year is going to be legendary because of who you are. I'm so thankful for you! 🌟❤️
+              </p>
+            </div>
+
+            <div className="text-center">
+              <p className="text-2xl font-bold text-pink-600 mb-4 animate-pulse">
+                Love you forever ever and ever ❤️
+              </p>
+              <p className="text-gray-600 italic text-lg">- Vedant 💕</p>
+            </div>
+
+            {/* Unlock Game Button */}
+            <button
+              onClick={goToGame}
+              className="mt-8 w-full bg-gradient-to-r from-purple-500 to-pink-500 hover:from-purple-600 hover:to-pink-600 text-white font-bold py-4 px-8 rounded-2xl transition-all duration-300 transform hover:scale-105 shadow-lg text-xl"
+            >
+              Unlock Your Special Birthday Quest! 🎮📖 (It's gonna be fun!)
+            </button>
+
+            {/* NEW: Loving and Caring Quotes Section - Added at the bottom of Wish Page */}
+            <div className="mt-8 pt-6 border-t-2 border-pink-200">
+              <h3 className="text-xl font-semibold text-rose-600 mb-4">Special Quotes for You, Devii 💖</h3>
+              <div className="space-y-4 text-center">
+                <div className="bg-rose-50 rounded-xl p-4 border-l-4 border-rose-400">
+                  <p className="text-lg italic text-rose-700">"Devii, in the quiet pages of my heart, you're the most beautiful story I've ever read. You make every day feel like a love letter. Love you endlessly! ❤️📖"</p>
+                </div>
+                <div className="bg-purple-50 rounded-xl p-4 border-l-4 border-purple-400">
+                  <p className="text-lg italic text-purple-700">"Devii, take care of that incredible spirit of yours - it's rarer than the best book twist and brighter than any star. I'm always here caring for you. 🌟🤗"</p>
+                </div>
+              </div>
+            </div>
+          </div>
+        ) : (
+          // Page 2: Mini-Game
+          <div className="bg-white/90 backdrop-blur-sm rounded-3xl shadow-2xl p-8 max-w-2xl w-full relative z-10">
+            <button
+              onClick={() => setCurrentPage('wish')}
+              className="mb-4 text-indigo-600 hover:text-purple-600 font-medium"
+            >
+              ← Back to Birthday Wishes
+            </button>
+
+            <h1 className="text-4xl font-extrabold text-center bg-gradient-to-r from-indigo-600 to-purple-500 bg-clip-text text-transparent mb-6">
+              Devika's Birthday Quest! 🎉📚
+            </h1>
+            <p className="text-center text-gray-600 mb-8">A fun adventure blending your loves: books like The Silent Patient, shopping, gossip, and ice cream! Make choices to build your story. Your score: {gameState.score}/8</p>
+
+            {/* Game Content */}
+            <div className="bg-gradient-to-b from-purple-50 to-pink-50 rounded-2xl p-6 mb-6 border border-indigo-200">
+              {gameState.step < 3 ? (
+                <>
+                  <div className="text-lg text-gray-800 mb-6 p-4 bg-white rounded-lg shadow-inner">
+                    <p>{gameSteps[gameState.step].text}</p>
+                    {gameState.story && <p className="mt-2 text-sm text-purple-600 italic">So far: {gameState.story}</p>}
+                  </div>
+                  <div className="space-y-3">
+                    {gameSteps[gameState.step].choices.map((choice, idx) => (
+                      <button
+                        key={idx}
+                        onClick={() => handleChoice(choice)}
+                        className="w-full bg-gradient-to-r from-indigo-400 to-purple-400 hover:from-indigo-500 hover:to-purple-500 text-white py-3 px-6 rounded-xl transition-all duration-200 transform hover:scale-102 shadow-md text-left"
+                      >
+                        {choice.text}
+                      </button>
+                    ))}
+                  </div>
+                </>
+              ) : (
+                <div className="text-center">
+                  <h2 className="text-2xl font-bold text-green-600 mb-4">Quest Complete! 🏆</h2>
+                  <p className="text-lg text-gray-800 mb-4">{gameState.story}</p>
+                  <div className="space-y-2 mb-6">
+                    <p className="text-sm">Your Choices:</p>
+                    {Object.values(gameState.choices).map((choice, idx) => (
+                      <p key={idx} className="text-xs text-purple-600 italic">• {choice
